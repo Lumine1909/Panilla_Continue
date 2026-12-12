@@ -11,7 +11,6 @@ import com.ruinscraft.panilla.api.nbt.INbtTagCompound;
 import com.ruinscraft.panilla.api.nbt.checks.NbtChecks;
 import com.ruinscraft.panilla.paper.v1_21.nbt.NbtTagCompound;
 import de.tr7zw.changeme.nbtapi.NBT;
-import net.minecraft.core.component.TypedDataComponent;
 import net.minecraft.network.protocol.game.*;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -25,7 +24,6 @@ import org.bukkit.craftbukkit.entity.CraftPlayer;
 import org.bukkit.craftbukkit.util.CraftChatMessage;
 
 import java.lang.reflect.Field;
-import java.util.Iterator;
 import java.util.List;
 import java.util.UUID;
 
@@ -191,8 +189,8 @@ public class PacketInspector implements IPacketInspector {
         if (entity instanceof ItemEntity item) {
             ItemStack itemStack = item.getItem();
             if (itemStack == null || itemStack.isEmpty() || itemStack.getComponents().isEmpty()) return;
-            Iterator<TypedDataComponent<?>> iter = itemStack.getComponents().iterator();
-            while (iter.hasNext()) iter.remove();
+            // DataComponentMap is not mutable through its iterator: replace the stack with a clean one
+            item.setItem(new ItemStack(itemStack.getItem(), itemStack.getCount()));
         }
     }
 

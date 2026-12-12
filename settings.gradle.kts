@@ -1,3 +1,13 @@
+pluginManagement {
+    plugins {
+        id("io.papermc.paperweight.userdev") version "2.0.0-beta.24"
+    }
+}
+
+plugins {
+    id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
+}
+
 rootProject.name = "panilla"
 
 // api
@@ -26,6 +36,7 @@ include(
     ":panilla-paper-v1_21",
     ":panilla-paper-v1_21_3",
     ":panilla-paper-v1_21_5",
+    ":panilla-paper-v26_3",
     ":panilla-bukkit"
 )
 
@@ -54,10 +65,5 @@ project(":panilla-paper-v1_20_6").projectDir = file("paper-v1_20_6")
 project(":panilla-paper-v1_21").projectDir = file("paper-v1_21")
 project(":panilla-paper-v1_21_3").projectDir = file("paper-v1_21_3")
 project(":panilla-paper-v1_21_5").projectDir = file("paper-v1_21_5")
+project(":panilla-paper-v26_3").projectDir = file("paper-v26_3")
 project(":panilla-bukkit").projectDir = file("bukkit")
-
-pluginManagement {
-    plugins {
-        id("io.papermc.paperweight.userdev") version "2.0.0-beta.19"
-    }
-}
