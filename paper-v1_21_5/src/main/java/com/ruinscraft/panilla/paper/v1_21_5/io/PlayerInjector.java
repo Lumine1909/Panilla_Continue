@@ -35,5 +35,4 @@ public class PlayerInjector implements IPlayerInjector {
     public ByteToMessageDecoder getDecoder() {
         throw new RuntimeException("Not implemented");
     }
-
 }

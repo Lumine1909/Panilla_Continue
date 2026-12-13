@@ -10,7 +10,7 @@ import com.ruinscraft.panilla.api.io.IPacketInspector;
 import com.ruinscraft.panilla.api.nbt.INbtTagCompound;
 import com.ruinscraft.panilla.api.nbt.checks.NbtChecks;
 import com.ruinscraft.panilla.paper.v1_21_5.nbt.NbtTagCompound;
-import de.tr7zw.changeme.nbtapi.NBT;
+import de.tr7zw.changeme.nbtapi.NBTReflectionUtil;
 import net.minecraft.network.protocol.game.*;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -18,12 +18,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import org.bukkit.craftbukkit.entity.CraftPlayer;
 import org.bukkit.craftbukkit.util.CraftChatMessage;
 
-import java.lang.reflect.Field;
 import java.util.List;
 import java.util.UUID;
 
@@ -53,7 +51,7 @@ public class PacketInspector implements IPacketInspector {
             if (carried.isEmpty() || carried.getComponents().isEmpty()) return;
 
             NbtTagCompound tag = new NbtTagCompound(
-                NBT.itemStackToNBT(carried.getBukkitStack()).getCompound("components")
+                NBTReflectionUtil.convertNMSItemtoNBTCompound(carried).getCompound("components")
             );
             String itemClass = carried.getItem().getDescriptionId();
             String packetClass = packet.getClass().getSimpleName();
@@ -66,7 +64,7 @@ public class PacketInspector implements IPacketInspector {
 
         if (item.isEmpty() || item.getComponents().isEmpty()) return;
 
-        NbtTagCompound tag = new NbtTagCompound(NBT.itemStackToNBT(item.getBukkitStack()).getCompound("components"));
+        NbtTagCompound tag = new NbtTagCompound(NBTReflectionUtil.convertNMSItemtoNBTCompound(item).getCompound("components"));
         String itemClass = item.getItem().getDescriptionId();
         String packetClass = packet.getClass().getSimpleName();
 
@@ -81,7 +79,7 @@ public class PacketInspector implements IPacketInspector {
         ItemStack item = packet.itemStack();
         if (item == null || item.isEmpty() || item.getComponents().isEmpty()) return;
 
-        NbtTagCompound tag = new NbtTagCompound(NBT.itemStackToNBT(item.getBukkitStack()).getCompound("components"));
+        NbtTagCompound tag = new NbtTagCompound(NBTReflectionUtil.convertNMSItemtoNBTCompound(item).getCompound("components"));
         String itemClass = item.getItem().getDescriptionId();
         String packetClass = packet.getClass().getSimpleName();
 
@@ -107,7 +105,7 @@ public class PacketInspector implements IPacketInspector {
             return;
         }
 
-        NbtTagCompound tag = new NbtTagCompound(NBT.itemStackToNBT(item.getBukkitStack()).getCompound("components"));
+        NbtTagCompound tag = new NbtTagCompound(NBTReflectionUtil.convertNMSItemtoNBTCompound(item).getCompound("components"));
         String itemClass = item.getClass().getSimpleName();
         String packetClass = packet.getClass().getSimpleName();
 
@@ -132,7 +130,7 @@ public class PacketInspector implements IPacketInspector {
                 continue;
             }
 
-            NbtTagCompound tag = new NbtTagCompound(NBT.itemStackToNBT(itemStack.asBukkitCopy()).getCompound("components"));
+            NbtTagCompound tag = new NbtTagCompound(NBTReflectionUtil.convertNMSItemtoNBTCompound(itemStack).getCompound("components"));
             String itemClass = itemStack.getClass().getSimpleName();
             String packetClass = packet.getClass().getSimpleName();
 
@@ -164,18 +162,9 @@ public class PacketInspector implements IPacketInspector {
             return;
         }
 
-        INbtTagCompound tag = new NbtTagCompound(NBT.itemStackToNBT(itemStack.getBukkitStack()).getCompound("components"));
+        INbtTagCompound tag = new NbtTagCompound(NBTReflectionUtil.convertNMSItemtoNBTCompound(itemStack).getCompound("components"));
         String itemName = itemStack.getItem().getDescriptionId();
-        String worldName = "";
-
-        try {
-            Field worldField = Entity.class.getDeclaredField("level");
-            worldField.setAccessible(true);
-            Level world = (Level) worldField.get(entity);
-            worldName = world.getWorld().getName();
-        } catch (NoSuchFieldException | IllegalAccessException e) {
-            e.printStackTrace();
-        }
+        String worldName = entity.level().getWorld().getName();
 
         FailedNbtList failedNbtList = NbtChecks.checkAll(tag, itemName, panilla);
 

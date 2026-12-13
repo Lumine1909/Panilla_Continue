@@ -36,7 +36,6 @@ include(
     ":panilla-paper-v1_21",
     ":panilla-paper-v1_21_3",
     ":panilla-paper-v1_21_5",
-    ":panilla-paper-v26_3",
     ":panilla-bukkit"
 )
 
@@ -65,5 +64,4 @@ project(":panilla-paper-v1_20_6").projectDir = file("paper-v1_20_6")
 project(":panilla-paper-v1_21").projectDir = file("paper-v1_21")
 project(":panilla-paper-v1_21_3").projectDir = file("paper-v1_21_3")
 project(":panilla-paper-v1_21_5").projectDir = file("paper-v1_21_5")
-project(":panilla-paper-v26_3").projectDir = file("paper-v26_3")
 project(":panilla-bukkit").projectDir = file("bukkit")

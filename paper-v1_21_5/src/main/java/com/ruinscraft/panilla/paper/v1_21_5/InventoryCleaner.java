@@ -8,11 +8,14 @@ import com.ruinscraft.panilla.api.exception.FailedNbtList;
 import com.ruinscraft.panilla.api.nbt.INbtTagCompound;
 import com.ruinscraft.panilla.api.nbt.checks.NbtChecks;
 import com.ruinscraft.panilla.paper.v1_21_5.nbt.NbtTagCompound;
-import de.tr7zw.changeme.nbtapi.NBT;
+import de.tr7zw.changeme.nbtapi.NBTContainer;
+import de.tr7zw.changeme.nbtapi.NBTReflectionUtil;
+import de.tr7zw.changeme.nbtapi.iface.ReadWriteNBT;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import org.bukkit.craftbukkit.entity.CraftPlayer;
 
+import java.util.function.Consumer;
 
 public class InventoryCleaner implements IInventoryCleaner {
 
@@ -20,6 +23,13 @@ public class InventoryCleaner implements IInventoryCleaner {
 
     public InventoryCleaner(IPanilla panilla) {
         this.panilla = panilla;
+    }
+
+    private static void modifyComponents(ItemStack item, Consumer<ReadWriteNBT> consumer) {
+        NBTContainer nbti = NBTReflectionUtil.convertNMSItemtoNBTCompound(item);
+        consumer.accept(nbti.getOrCreateCompound("components"));
+        ItemStack tmp = (ItemStack) NBTReflectionUtil.convertNBTCompoundtoNMSItem(nbti);
+        item.applyComponents(tmp.getComponents());
     }
 
     @Override
@@ -34,7 +44,7 @@ public class InventoryCleaner implements IInventoryCleaner {
                 continue;
             }
 
-            INbtTagCompound tag = new NbtTagCompound(NBT.itemStackToNBT(itemStack.getBukkitStack()).getCompound("components"));
+            INbtTagCompound tag = new NbtTagCompound(NBTReflectionUtil.convertNMSItemtoNBTCompound(itemStack).getCompound("components"));
             String itemName = itemStack.getItem().getDescriptionId();
 
             FailedNbtList failedNbtList = NbtChecks.checkAll(tag, itemName, panilla);
@@ -43,16 +53,12 @@ public class InventoryCleaner implements IInventoryCleaner {
                 if (FailedNbt.failsThreshold(failedNbt)) {
                     // DataComponentMap is not mutable through its iterator: replace the stack with a clean one
                     container.setItem(slot, new ItemStack(itemStack.getItem(), itemStack.getCount()));
-
                     break;
                 } else if (FailedNbt.fails(failedNbt)) {
-                    NBT.modifyComponents(itemStack.getBukkitStack(), s -> {
-                        s.removeKey(failedNbt.key);
-                    });
+                    modifyComponents(itemStack, s -> s.removeKey(failedNbt.key));
                     break;
                 }
             }
         }
     }
-
 }

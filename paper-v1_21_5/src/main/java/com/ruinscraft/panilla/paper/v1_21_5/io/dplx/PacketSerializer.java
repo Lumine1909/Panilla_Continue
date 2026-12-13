@@ -31,5 +31,4 @@ public class PacketSerializer implements IPacketSerializer {
     public ByteBuf readBytes(byte[] buffer) {
         return handle.readBytes(buffer);
     }
-
 }
