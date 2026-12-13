@@ -32,27 +32,31 @@ public class NbtCheck_Enchantments_1_20_6 extends NbtCheck {
 
         INbtTagCompound enchantments = tag.getCompound(using);
 
-        if (enchantments.hasKeyOfType("levels", NbtDataType.COMPOUND)) {
-            INbtTagCompound levels = enchantments.getCompound("levels");
-            for (String key : levels.getKeys()) {
-                int lvl = levels.getInt(key);
-                EnchantmentCompat compat = EnchantmentCompat.getByNamedKey(key);
+        // 1.20.5 - 1.21.4: {levels: {...}, show_in_tooltip: ...}; 1.21.5+: the component is the level map itself
+        INbtTagCompound levels = enchantments.hasKeyOfType("levels", NbtDataType.COMPOUND)
+            ? enchantments.getCompound("levels")
+            : enchantments;
 
-                if (lvl > panilla.getEnchantments().getMaxLevel(compat)) {
-                    return NbtCheckResult.FAIL;
-                }
+        for (String key : levels.getKeys()) {
+            if (!levels.hasKeyOfType(key, NbtDataType.INT)) continue;
+            EnchantmentCompat compat = EnchantmentCompat.getByNamedKey(key);
+            if (compat == null) continue; // custom (e.g. datapack) enchantment, nothing to compare against
+            int lvl = levels.getInt(key);
 
-                if (lvl < panilla.getEnchantments().getStartLevel(compat)) {
-                    return NbtCheckResult.FAIL;
-                }
+            if (lvl > panilla.getEnchantments().getMaxLevel(compat)) {
+                return NbtCheckResult.FAIL;
+            }
 
-                for (String other : levels.getKeys()) {
-                    EnchantmentCompat compatOther = EnchantmentCompat.getByNamedKey(other);
+            if (lvl < panilla.getEnchantments().getStartLevel(compat)) {
+                return NbtCheckResult.FAIL;
+            }
 
-                    if (compatOther != compat) {
-                        if (panilla.getEnchantments().conflicting(compatOther, compat)) {
-                            return NbtCheckResult.FAIL;
-                        }
+            for (String other : levels.getKeys()) {
+                EnchantmentCompat compatOther = EnchantmentCompat.getByNamedKey(other);
+
+                if (compatOther != compat) {
+                    if (panilla.getEnchantments().conflicting(compatOther, compat)) {
+                        return NbtCheckResult.FAIL;
                     }
                 }
             }

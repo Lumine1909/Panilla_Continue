@@ -16,6 +16,11 @@ repositories {
 subprojects {
     apply(plugin = "java")
 
+    // Default toolchain so the output does not depend on the JDK running Gradle; modules may override it
+    extensions.configure<JavaPluginExtension> {
+        toolchain.languageVersion.set(JavaLanguageVersion.of(21))
+    }
+
     repositories {
         mavenCentral()
         maven(url = "https://repo.codemc.io/repository/maven-public/")

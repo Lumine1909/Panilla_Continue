@@ -160,7 +160,22 @@ public class PanillaPlugin extends JavaPlugin implements IPanilla {
         new Metrics(this, 27196);
         getLogger().info("DATA VERSION " + Bukkit.getUnsafe().getDataVersion());
 
-        // Paper 1.21.5 - 1.21.11
+        // Paper 26.3+
+        if (Bukkit.getUnsafe().getDataVersion() >= 5023) {
+            packetSerializerClass = com.ruinscraft.panilla.paper.v26_3.io.dplx.PacketSerializer.class;
+            protocolConstants = new IProtocolConstants() {
+                @Override
+                public int maxBookPages() {
+                    return 100;
+                }
+            };
+            playerInjector = new com.ruinscraft.panilla.paper.v26_3.io.PlayerInjector();
+            packetInspector = new com.ruinscraft.panilla.paper.v26_3.io.PacketInspector(this);
+            containerCleaner = new com.ruinscraft.panilla.paper.v26_3.InventoryCleaner(this);
+            return;
+        }
+
+        // Paper 1.21.5 - 26.2
         if (Bukkit.getUnsafe().getDataVersion() >= 4325) {
             packetSerializerClass = com.ruinscraft.panilla.paper.v1_21_5.io.dplx.PacketSerializer.class;
             protocolConstants = new IProtocolConstants() {

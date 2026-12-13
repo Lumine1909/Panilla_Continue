@@ -9,12 +9,10 @@ import com.ruinscraft.panilla.api.nbt.INbtTagCompound;
 import com.ruinscraft.panilla.api.nbt.checks.NbtChecks;
 import com.ruinscraft.panilla.paper.v1_21_3.nbt.NbtTagCompound;
 import de.tr7zw.changeme.nbtapi.NBT;
-import net.minecraft.core.component.TypedDataComponent;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import org.bukkit.craftbukkit.entity.CraftPlayer;
 
-import java.util.Iterator;
 
 public class InventoryCleaner implements IInventoryCleaner {
 
@@ -43,8 +41,8 @@ public class InventoryCleaner implements IInventoryCleaner {
 
             for (FailedNbt failedNbt : failedNbtList) {
                 if (FailedNbt.failsThreshold(failedNbt)) {
-                    Iterator<TypedDataComponent<?>> iter = itemStack.getComponents().iterator();
-                    while (iter.hasNext()) iter.remove();
+                    // DataComponentMap is not mutable through its iterator: replace the stack with a clean one
+                    container.setItem(slot, new ItemStack(itemStack.getItem(), itemStack.getCount()));
 
                     break;
                 } else if (FailedNbt.fails(failedNbt)) {
