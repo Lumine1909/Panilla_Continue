@@ -29,7 +29,7 @@ public class InventoryCleaner implements IInventoryCleaner {
         NBTContainer nbti = NBTReflectionUtil.convertNMSItemtoNBTCompound(item);
         consumer.accept(nbti.getOrCreateCompound("components"));
         ItemStack tmp = (ItemStack) NBTReflectionUtil.convertNBTCompoundtoNMSItem(nbti);
-        item.applyComponents(tmp.getComponents());
+        item.restorePatch(tmp.getComponentsPatch());
     }
 
     @Override
